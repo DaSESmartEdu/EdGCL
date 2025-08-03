@@ -139,10 +139,7 @@ if __name__ == "__main__":
     model.eval()
     with torch.no_grad():
         user, item, _, _, _, _, _, _ = model()
-        if args.eval_strategy == 'ramdom':
-            hr, ndcg, mrr = model.compute_sample_metric(user, item, test_target_sample)
-        else:
-            hr, ndcg, mrr = model.compute_all_ranking(user, item, test_target, test_negatives)
+        hr, ndcg, mrr = model.compute_all_ranking(user, item, test_target, test_negatives)
         best_user = save_path + f'user_{args.seed}.pt'
         torch.save(user.detach().cpu(), best_user)
     print(f'\n{args.dataset} metric: HR@5: {hr[5]:.4f}, HR@10: {hr[10]:.4f}, NDCG@5: {ndcg[5]:.4f}, NDCG@10: {ndcg[10]:.4f}, MRR: {mrr[10]:.4f}')
