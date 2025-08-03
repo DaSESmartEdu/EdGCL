@@ -104,7 +104,7 @@ class EdGCL(nn.Module):
             user_collab = collab[:user.shape[0]]
             item_collab = collab[user.shape[0]:]
             y = torch.sigmoid(self.cog_layer(user_collab[cog_target[:,0]] - item_collab[cog_target[:,1]]))
-            loss += self.config.cog_reg * F.binary_cross_entropy(y.flatten(), cog_target[:,2].float())
+            loss += self.config.cog_coef * F.binary_cross_entropy(y.flatten(), cog_target[:,2].float())
             if loss.isnan(): raise ValueError('CD loss is nan')
 
         # Social link prediction task
@@ -112,12 +112,12 @@ class EdGCL(nn.Module):
             user1 = social[lp_target[:,0]]
             user2 = social[lp_target[:,1]]
             pred_score = torch.sigmoid(self.lp_layer(torch.cat((user1, user2), dim=1)))
-            loss += self.config.lp_reg * F.binary_cross_entropy(pred_score.flatten(), lp_target[:,2].float())
+            loss += self.config.lp_coef * F.binary_cross_entropy(pred_score.flatten(), lp_target[:,2].float())
             if loss.isnan(): raise ValueError('SLP loss is nan')
 
         # Contrastive learning
         if social_ind is not None and social_com is not None and collab_ind is not None and collab_com is not None:
-            loss += self.config.ssl_reg * self.SSL_loss(social_ind, social_com, collab_ind, collab_com)
+            loss += self.config.ssl_coef * self.SSL_loss(social_ind, social_com, collab_ind, collab_com)
             if loss.isnan(): raise ValueError('SSL loss is nan')
         return loss
 

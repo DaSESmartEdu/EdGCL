@@ -17,13 +17,13 @@ def parse_args():
     parser.add_argument('-cuda', '--cuda', type=int, default=0, help='gpu id')
     parser.add_argument('-d', '--dataset', type=str, default='mooper', help='dataset name')
     parser.add_argument('-lr', '--lr', type=float, default=1e-3, help='learning rate')
-    parser.add_argument('-wd', '--weight_decay', type=float, default=1e-7, help='weight decay')
+    parser.add_argument('-wd', '--weight_decay', type=float, default=1e-5, help='weight decay')
     parser.add_argument('-pat', '--patience', type=int, default=50, help='early stopping patience')
     parser.add_argument('-ep', '--epochs', type=int, default=1000, help='training epochs')
     parser.add_argument('-es', '--eval_strategy', type=str, default='all-ranking', choices=['random', 'all-ranking'], help='evaluation strategy')
 
     # Model parameters
-    parser.add_argument('-hop', '--hops', type=int, default=3, help='hop length')
+    parser.add_argument('-hop', '--hops', type=int, default=5, help='hop length')
     parser.add_argument('-fd', '--feature_dim', type=int, default=128, help='feature dimension')
     parser.add_argument('-pe', '--pe_dim', type=int, default=15, help='position encoding dimension')
     parser.add_argument('-nl', '--n_layers', type=int, default=3, help='number of transformer layers')
@@ -32,9 +32,9 @@ def parse_args():
     parser.add_argument('-ffd', '--ffn_dim', type=int, default=512, help='FFN dimension')
     parser.add_argument('-dp', '--dropout', type=float, default=0.3, help='dropout rate')
     parser.add_argument('-adp', '--attention_dropout', type=float, default=0.3, help='attention dropout rate')
-    parser.add_argument('-cog_coef', '--cog_coef', type=float, default=0.01, help='Cog loss coefficient')
-    parser.add_argument('-lp_coef', '--lp_coef', type=float, default=0.01, help='LP loss coefficient')
-    parser.add_argument('-ssl_coef', '--ssl_coef', type=float, default=5e-5, help='SSL loss coefficient')
+    parser.add_argument('-cog_coef', '--cog_coef', type=float, default=0.05, help='Cog loss coefficient')
+    parser.add_argument('-lp_coef', '--lp_coef', type=float, default=0.1, help='LP loss coefficient')
+    parser.add_argument('-ssl_coef', '--ssl_coef', type=float, default=1e-4, help='SSL loss coefficient')
     parser.add_argument('-temp', '--temperature', type=float, default=0.05, help='temperature for contrastive learning')
 
     return parser.parse_args()
@@ -52,14 +52,6 @@ if __name__ == "__main__":
         args.cog_reg = 0.01
         args.lp_reg = 0.01
         args.ssl_reg = 5e-5
-        args.temperature = 0.05
-    else:
-        args.lr = 1e-3
-        args.weight_decay = 1e-5
-        args.hops = 5
-        args.cog_reg = 0.05
-        args.lp_reg = 0.1
-        args.ssl_reg = 1e-4
         args.temperature = 0.05
         
     print(args)    
@@ -93,7 +85,7 @@ if __name__ == "__main__":
     train_lp = torch.load(f'{input_dir}/social_adj_train_target.pt', weights_only=True).to(args.device) # shape=(N, 3), [user_id, user_id, 0/1]
     
     # Save path
-    save_path = f'./model_result/{args.dataset}/edgcl_h{args.hops}_c{args.cog_reg}_p{args.lp_reg}_s{args.ssl_reg}_t{args.temperature}/'
+    save_path = f'./model_result/{args.dataset}/edgcl_h{args.hops}_c{args.cog_coef}_p{args.lp_coef}_s{args.ssl_coef}_t{args.temperature}/'
     os.makedirs(save_path, exist_ok=True)
     print(f'save path: {save_path}\n')
     param_file = save_path + 'params.json'

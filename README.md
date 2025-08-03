@@ -36,5 +36,5 @@ unzip data.zip
 
 Then, run the model using the following command.
 ```
-python run.py
+python run.py -d mooper -hop 5 -cog_reg 0.05 -lp_reg 0.1 -ssl_reg=1e-4
 ```
