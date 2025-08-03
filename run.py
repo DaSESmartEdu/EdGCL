@@ -13,7 +13,7 @@ from early_stops import EarlyStopping, Stop_args
 def parse_args():
     parser = argparse.ArgumentParser()
     # Training parameters
-    parser.add_argument('-seed', '--seed', type=int, default=42, help='random seed')
+    parser.add_argument('-seed', '--seed', type=int, default=3407, help='random seed')
     parser.add_argument('-cuda', '--cuda', type=int, default=0, help='gpu id')
     parser.add_argument('-d', '--dataset', type=str, default='mooper', help='dataset name')
     parser.add_argument('-lr', '--lr', type=float, default=1e-3, help='learning rate')
@@ -44,7 +44,6 @@ if __name__ == "__main__":
     args.device = f'cuda:{args.cuda}' if torch.cuda.is_available() else 'cpu'
     if args.dataset == 'mooccubex':
         args.feature_dim = 64
-        args.input_dim = 64
         args.hidden_dim = 128
         args.ffn_dim = 256
         args.lr = 1e-3

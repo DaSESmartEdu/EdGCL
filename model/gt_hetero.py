@@ -19,7 +19,7 @@ class GT_Hetero(nn.Module):
         self.config = config
 
         # graph tokenizer
-        self.hetero_tokenizer = HeteroTokenizer(node_dict, adj_dict, config.hops, config.input_dim)
+        self.hetero_tokenizer = HeteroTokenizer(node_dict, adj_dict, config.hops, config.feature_dim)
 
         # transformer encoder
         self.encoder = TransformerEncoder(hops=config.hops, 

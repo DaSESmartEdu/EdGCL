@@ -2,4 +2,5 @@ data/
 mooper/
 mooccubex/
 bert-model/
+model_result/
 __pycache__/
