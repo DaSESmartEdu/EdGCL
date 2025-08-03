@@ -142,7 +142,7 @@ if __name__ == "__main__":
         hr, ndcg, mrr = model.compute_all_ranking(user, item, test_target, test_negatives)
         best_user = save_path + f'user_{args.seed}.pt'
         torch.save(user.detach().cpu(), best_user)
-    print(f'\n{args.dataset} metric: HR@5: {hr[5]:.4f}, HR@10: {hr[10]:.4f}, NDCG@5: {ndcg[5]:.4f}, NDCG@10: {ndcg[10]:.4f}, MRR: {mrr[10]:.4f}')
+    print(f'\n{args.dataset} metric: Recall@5: {hr[5]:.4f}, Recall@10: {hr[10]:.4f}, NDCG@5: {ndcg[5]:.4f}, NDCG@10: {ndcg[10]:.4f}, MRR: {mrr[10]:.4f}')
 
     # Save results
     result_file = save_path + 'metric.json'
