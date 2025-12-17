@@ -1,7 +1,7 @@
 
 import argparse
 import pickle
-import os
+import os, sys
 import json
 import torch
 import torch.nn as nn
@@ -13,11 +13,11 @@ from early_stops import EarlyStopping, Stop_args
 def parse_args():
     parser = argparse.ArgumentParser()
     # Training parameters
-    parser.add_argument('-seed', '--seed', type=int, default=3407, help='random seed')
+    parser.add_argument('-seed', '--seed', type=int, default=974704, help='random seed')
     parser.add_argument('-cuda', '--cuda', type=int, default=0, help='gpu id')
     parser.add_argument('-d', '--dataset', type=str, default='mooper', help='dataset name')
     parser.add_argument('-lr', '--lr', type=float, default=1e-3, help='learning rate')
-    parser.add_argument('-wd', '--weight_decay', type=float, default=1e-5, help='weight decay')
+    parser.add_argument('-wd', '--weight_decay', type=float, default=5e-6, help='weight decay')
     parser.add_argument('-pat', '--patience', type=int, default=50, help='early stopping patience')
     parser.add_argument('-ep', '--epochs', type=int, default=1000, help='training epochs')
     parser.add_argument('-es', '--eval_strategy', type=str, default='all-ranking', choices=['random', 'all-ranking'], help='evaluation strategy')
@@ -36,7 +36,7 @@ def parse_args():
     parser.add_argument('-lp_coef', '--lp_coef', type=float, default=0.1, help='LP loss coefficient')
     parser.add_argument('-ssl_coef', '--ssl_coef', type=float, default=1e-4, help='SSL loss coefficient')
     parser.add_argument('-temp', '--temperature', type=float, default=0.05, help='temperature for contrastive learning')
-
+    
     return parser.parse_args()
 
 if __name__ == "__main__":
@@ -49,9 +49,9 @@ if __name__ == "__main__":
         args.lr = 1e-3
         args.weight_decay = 1e-7
         args.hops = 3
-        args.cog_reg = 0.01
-        args.lp_reg = 0.01
-        args.ssl_reg = 5e-5
+        args.cog_coef = 0.01
+        args.lp_coef = 0.01
+        args.ssl_coef = 5e-5
         args.temperature = 0.05
         
     print(args)    
@@ -59,7 +59,7 @@ if __name__ == "__main__":
 
     # Load data
     input_dir = f'data/{args.dataset}'
-    social_adj = torch.load(f'{input_dir}/social_adj_train_dense.pt', weights_only=True).to(args.device) # shape=(N, N)
+    social_adj = torch.load(f'{input_dir}/social_adj_train_dense_0.1.pt', weights_only=True).to(args.device) # shape=(N, N)
     inter_adj_train = torch.load(f'{input_dir}/inter_adj_train_dense.pt', weights_only=True) # dict, {('user', 'item'): (N, M)}
     inter_adj_test = torch.load(f'{input_dir}/inter_adj_test_dense.pt', weights_only=True) # dict, {('user', 'item'): (N, M)}
     node_dict = {}
@@ -82,7 +82,7 @@ if __name__ == "__main__":
     train_cognitive = torch.load(f'{input_dir}/train_cognitive.pt', weights_only=True).to(args.device) # shape=(N*X, 3), [user_id, item_id, score]
 
     # Social link prediction task
-    train_lp = torch.load(f'{input_dir}/social_adj_train_target.pt', weights_only=True).to(args.device) # shape=(N, 3), [user_id, user_id, 0/1]
+    train_lp = torch.load(f'{input_dir}/social_adj_train_target_0.1.pt', weights_only=True).to(args.device) # shape=(N, 3), [user_id, user_id, 0/1]
     
     # Save path
     save_path = f'./model_result/{args.dataset}/edgcl_h{args.hops}_c{args.cog_coef}_p{args.lp_coef}_s{args.ssl_coef}_t{args.temperature}/'
